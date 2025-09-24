@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traductor Avanzado - Texto y Páginas Web</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            background: #f7fafc;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #4299e1;
+            color: white;
+            border-bottom-color: #2b6cb0;
+        }
+        .tab-content {
+            display: none;
+            margin-top: 20px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        textarea, input[type="url"] {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        textarea {
+            height: 120px;
+        }
+        button {
+            background: linear-gradient(135deg, #4299e1, #3182ce);
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #3182ce, #2c5aa0);
+            transform: translateY(-2px);
+        }
+        .resultado {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-left: 4px solid #4299e1;
+            border-radius: 8px;
+        }
+        .resultado h3 {
+            color: #2d3748;
+            margin-top: 0;
+        }
+        .contenido-traducido {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .url-info {
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: #4299e1;
+            font-style: italic;
+        }
+        .example-urls {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #718096;
+        }
+        .example-urls a {
+            color: #4299e1;
+            text-decoration: none;
+        }
+        .example-urls a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Traductor Avanzado - Texto y Páginas Web</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="mostrarTab('texto')">📝 Traducir Texto</button>
+            <button class="tab" onclick="mostrarTab('url')">🌐 Traducir Página Web</button>
+        </div>
+        
+        <!-- Tab de Texto -->
+        <div id="texto-tab" class="tab-content active">
+            <form method="POST">
+                <textarea name="texto" placeholder="Escribe en inglés aquí..."></textarea><br>
+                <button type="submit">Traducir Texto</button>
+            </form>
+        </div>
+        
+        <!-- Tab de URL -->
+        <div id="url-tab" class="tab-content">
+            <form method="POST" onsubmit="mostrarCargando()">
+                <input type="url" name="url" placeholder="https://ejemplo.com o ejemplo.com" required>
+                <div class="example-urls">
+                    Ejemplos: 
+                    <a href="#" onclick="document.querySelector('input[name=url]').value='https://www.bbc.com/news'">BBC News</a> | 
+                    <a href="#" onclick="document.querySelector('input[name=url]').value='https://en.wikipedia.org/wiki/Artificial_intelligence'">Wikipedia</a> | 
+                    <a href="#" onclick="document.querySelector('input[name=url]').value='https://techcrunch.com'">TechCrunch</a>
+                </div>
+                <br>
+                <button type="submit">Traducir Página Web</button>
+            </form>
+            <div class="loading" id="loading">
+                ⏳ Extrayendo y traduciendo contenido... Esto puede tomar unos momentos.
+            </div>
+        </div>
+        
+        {% if traduccion %}
+        <div class="resultado">
+            {% if url_procesada %}
+            <div class="url-info">
+                <strong>🌐 Página traducida:</strong> {{ url_procesada }}
+            </div>
+            {% endif %}
+            
+            <h3>✨ Traducción:</h3>
+            <div class="contenido-traducido">{{ traduccion }}</div>
+            
+            {% if contenido_original and not contenido_original.startswith("Error") %}
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; color: #4299e1; font-weight: bold;">👀 Ver contenido original</summary>
+                <div class="contenido-traducido" style="margin-top: 10px; background: #f9f9f9;">{{ contenido_original }}</div>
+            </details>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        function mostrarTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover clase active de todos los botones
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar el tab seleccionado
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Ocultar mensaje de carga
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        function mostrarCargando() {
+            document.getElementById('loading').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

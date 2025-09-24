@@ -1,0 +1,1 @@
+web: python Traductor.py
